@@ -233,8 +233,8 @@ def _prepare():
     return everything, snapshots
 
 
-def _flash(color, seconds):
-    """Full-brightness color, then slow blinks between full and almost off."""
+def _flash(color, seconds, alt=None):
+    """Full-brightness color, switching between color and alt (or dim if no alt)."""
     global DEVICES
     everything, snapshots = _prepare()
     started = time.time()
@@ -249,7 +249,10 @@ def _flash(color, seconds):
     gap = seconds / (blinks + 1) if blinks else seconds
     for i in range(blinks):
         time.sleep(gap)
-        set_brightness(1 if i % 2 == 0 else 100)
+        if alt:
+            set_color(alt if i % 2 == 0 else color)
+        else:
+            set_brightness(1 if i % 2 == 0 else 100)
     time.sleep(gap)
     _finish(everything, snapshots, started)
 
@@ -284,7 +287,7 @@ def celebrate(seconds):
     if seconds <= 0:
         return
     print(f"  SKOL! Purple for {seconds:g}s")
-    _flash(PURPLE, seconds)
+    _flash(PURPLE, seconds, alt=GOLD)
 
 
 def opponent_scored(color=RED):
