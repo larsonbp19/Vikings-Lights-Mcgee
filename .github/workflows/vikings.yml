@@ -36,7 +36,7 @@ jobs:
         env:
           GOVEE_API_KEY: ${{ secrets.GOVEE_API_KEY }}
           ALL_VARS: ${{ toJSON(vars) }}
-        run: python vikings_lights.py --test
+        run: python -u vikings_lights.py --test 2>&1 | tee run-log.txt
 
       - name: Load light names for the app
         if: github.event_name == 'workflow_dispatch' && !inputs.test
@@ -65,6 +65,18 @@ jobs:
           GOVEE_API_KEY: ${{ secrets.GOVEE_API_KEY }}
           ALL_VARS: ${{ toJSON(vars) }}
         run: python vikings_lights.py --github
+
+      - name: Save run log for Claude
+        if: always() && github.event_name == 'push'
+        run: |
+          [ -f run-log.txt ] || echo "no log (step did not run)" > run-log.txt
+          echo "--- $(date -u) event=${{ github.event_name }} msg=${{ github.event.head_commit.message }}" >> run-log.txt
+          git config user.name "vikings-bot"
+          git config user.email "vikings-bot@users.noreply.github.com"
+          git add -f run-log.txt
+          git commit -m "Run log" || exit 0
+          git pull --rebase
+          git push
 
       - name: Save light list for the app
         if: always() && github.event.schedule != '0 12 1 * *' && github.event_name != 'push'
