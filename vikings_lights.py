@@ -112,7 +112,7 @@ def control(dev, cap_type, instance, value):
         },
     }
     # Govee sometimes drops or rate-limits a command; retry so no light gets stuck.
-    for attempt in range(3):
+    for attempt in range(2):
         limited = False
         try:
             res = govee("POST", "/device/control", body)
@@ -128,7 +128,7 @@ def control(dev, cap_type, instance, value):
             print(f"  Govee problem for {dev.get('name') or dev['device']}: {e}")
         if instance == "brightness" and attempt == 0 and limited:
             return False  # a skipped blink doesn't matter; save the light's budget for the change-back
-        time.sleep(20 if limited else 2)
+        time.sleep(10 if limited else 2)
     return False
 
 
@@ -299,7 +299,7 @@ def _finish(everything, snapshots, started):
     restore([s for _, s in pairs])
     # Check each light. Any still on the flash color waits for Govee's minute to reset, then retries.
     flash_colors = {rgb_int(PURPLE), rgb_int(RED)}
-    for attempt in range(3):
+    for attempt in range(2):
         time.sleep(6)
         now = all_lights(get_state)
         stuck = [(d, s) for (d, s), n in zip(pairs, now)
