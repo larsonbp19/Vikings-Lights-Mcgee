@@ -120,9 +120,13 @@ def control(dev, cap_type, instance, value):
             if code in (200, "200"):
                 return True
             limited = str(code) == "429"
+            if limited:
+                RATE_LIMITED.add(dev["device"])
             print(f"  Govee said {code} for {dev.get('name') or dev['device']} ({instance})")
         except urllib.error.HTTPError as e:
             limited = e.code == 429
+            if limited:
+                RATE_LIMITED.add(dev["device"])
             print(f"  Govee error {e.code} for {dev.get('name') or dev['device']} ({instance})")
         except Exception as e:
             print(f"  Govee problem for {dev.get('name') or dev['device']}: {e}")
@@ -232,7 +236,8 @@ def phone_alert(title, message):
 # Govee lets each light take only about 10 commands a minute, so every flash is
 # designed to fit inside that: color + full brightness, a few slow blinks, then the
 # change-back. Anything that still didn't take is retried after the minute resets.
-MAX_BLINKS = 3  # full -> dim -> full -> dim, then the change-back
+MAX_BLINKS = 3  # (old setting, unused)
+RATE_LIMITED = set()  # lights Govee told to slow down
 
 
 def _prepare():
@@ -267,6 +272,7 @@ def _flash(color, seconds, alt=None):
 def _flash_inner(color, seconds, alt=None):
     """Full-brightness color, switching between color and alt (or dim if no alt)."""
     global DEVICES
+    RATE_LIMITED.clear()
     everything, snapshots = _prepare()
     started = time.time()
     was_off = {d["device"] for d, s in zip(everything, snapshots) if s.get("powerSwitch") in (0, "0", False)}
@@ -291,17 +297,30 @@ def _flash_inner(color, seconds, alt=None):
                     control(d, "devices.capabilities.segment_color_setting", "segmentedColorRgb",
                             {"segment": segs, "rgb": rgb_int(c)})
         all_lights(frame)
-    blinks = max(0, min(MAX_BLINKS, int(seconds // 2.5)))
+    speed = max(0.6, FLASH_SPEED)
+    blinks = max(0, int(seconds / speed) - 1)
     gap = seconds / (blinks + 1) if blinks else seconds
     strips = [d for d in DEVICES if d.get("segments")]
     plain = [d for d in DEVICES if not d.get("segments")]
     for i in range(blinks):
         time.sleep(gap)
+        if RATE_LIMITED:
+            # Govee asked these lights to slow down: hold their color, keep flashing the rest.
+            held = [d for d in DEVICES if d["device"] in RATE_LIMITED]
+            if held:
+                print(f"  Govee slowed down: {', '.join(d.get('name') or d['device'] for d in held)}")
+            DEVICES = [d for d in DEVICES if d["device"] not in RATE_LIMITED]
+            strips = [d for d in strips if d["device"] not in RATE_LIMITED]
+            plain = [d for d in plain if d["device"] not in RATE_LIMITED]
+            if not DEVICES:
+                break
         print(f"  {time.strftime('%H:%M:%S')} switch to {'yellow' if (alt and i % 2 == 0) else 'purple'}")
         if alt:
             # strips: stripes swap places (2 frames fit the budget); bulbs: whole-color switch
-            if strips and i < 2:
+            if strips:
+                _saved, DEVICES = DEVICES, strips
                 stripes(flip=(i % 2 == 1))
+                DEVICES = _saved
             if plain:
                 _saved, DEVICES = DEVICES, plain
                 set_color(alt if i % 2 == 0 else color)
@@ -309,6 +328,7 @@ def _flash_inner(color, seconds, alt=None):
         else:
             set_brightness(1 if i % 2 == 0 else 100)
     time.sleep(gap)
+    DEVICES = everything  # every light gets its change-back, including ones Govee slowed down
     _finish(everything, snapshots, started)
 
 
