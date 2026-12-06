@@ -1,77 +1,67 @@
 Skipping: Aura Table Lamp, Berkley’s Humidifier, Floor Lamp, Govee Music Sync Box, Brian’s Bed Light
 Using all 13 color lights: Downstairs Light 4, Living Room light 2, Downstairs Light 3, Living Room light 1, Christmas Lights, Downstairs Light 2, Play Room Light 1, Play Room Light 2, TV Room Light, Downstairs light 1, Hexagon Lights, Movie Light, Tree Floor Lamp
 Vikings touchdown...
-  SKOL! Purple for 10s
-  Saved Downstairs Light 4: online=False, powerSwitch=1, brightness=79, colorRgb=16776954, colorTemperatureK=6500
-  Saved Downstairs Light 3: online=False, powerSwitch=1, brightness=79, colorRgb=16776954, colorTemperatureK=6500
-  Saved TV Room Light: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Living Room light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Hexagon Lights: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  SKOL! Party for 10s
   Saved Movie Light: online=True, powerSwitch=1, brightness=37, colorRgb=0, colorTemperatureK=6100
-  Saved Living Room light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Tree Floor Lamp: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=3200  Saved Downstairs light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-
-  Saved Play Room Light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Downstairs Light 2: online=False, powerSwitch=1, brightness=79, colorRgb=16776954, colorTemperatureK=6500
-  Saved Play Room Light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Downstairs Light 3: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
   Saved Christmas Lights: online=True, powerSwitch=1, brightness=100, colorRgb=8388736, colorTemperatureK=0
-  Offline (skipped): Downstairs Light 4, Downstairs Light 3, Downstairs Light 2
-  22:39:03 switch to yellow
-  22:39:25 switch to purple
-  22:39:45 switch to yellow
-  22:40:06 switch to purple
-  22:40:28 switch to yellow
-  22:40:52 switch to purple
-  22:41:12 switch to yellow
-  22:41:31 switch to purple
-  22:41:52 switch to yellow
-  22:42:14 switch to purple
-  Saved Play Room Light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Living Room light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700  Saved Downstairs light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-
   Saved Tree Floor Lamp: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=3200
-  Saved Movie Light: online=True, powerSwitch=1, brightness=37, colorRgb=0, colorTemperatureK=6100  Saved Living Room light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Living Room light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Living Room light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700  Saved Downstairs light 1: online=True, powerSwitch=0, brightness=100, colorRgb=0, colorTemperatureK=2700
 
-  Saved Christmas Lights: online=True, powerSwitch=1, brightness=100, colorRgb=8388736, colorTemperatureK=0
-  Saved Play Room Light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
   Saved TV Room Light: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
   Saved Hexagon Lights: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Downstairs Light 4: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Downstairs Light 2: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Play Room Light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Play Room Light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Vikings scored: Christmas Lights=dance party, Downstairs Light 2=dance party, Downstairs Light 3=dance party, Downstairs Light 4=dance party, Downstairs light 1=dance party, Hexagon Lights=dance party, Living Room light 1=dance party, Living Room light 2=dance party, Movie Light=dance party, Play Room Light 1=dance party, Play Room Light 2=dance party, TV Room Light=dance party, Tree Floor Lamp=dance party
+  Saved Hexagon Lights: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved TV Room Light: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Downstairs Light 2: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Downstairs light 1: online=True, powerSwitch=0, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Living Room light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Play Room Light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Play Room Light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Living Room light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Downstairs Light 3: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Downstairs Light 4: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Tree Floor Lamp: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=3200
+  Saved Movie Light: online=True, powerSwitch=1, brightness=37, colorRgb=0, colorTemperatureK=6100
+  Saved Christmas Lights: online=True, powerSwitch=1, brightness=100, colorRgb=8388736, colorTemperatureK=0
   All lights back to how they were
 Waiting a minute so Govee's limit resets...
 Other team scores...
-  Ugh. Red for 7s
-  Saved Movie Light: online=True, powerSwitch=1, brightness=37, colorRgb=0, colorTemperatureK=6100
-  Saved Downstairs Light 4: online=False, powerSwitch=1, brightness=79, colorRgb=16776954, colorTemperatureK=6500
-  Saved Christmas Lights: online=True, powerSwitch=1, brightness=100, colorRgb=8388736, colorTemperatureK=0
-  Saved Downstairs Light 2: online=False, powerSwitch=1, brightness=79, colorRgb=16776954, colorTemperatureK=6500
-  Saved Tree Floor Lamp: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=3200
+  Ugh. Other team for 7s
+  Saved Downstairs Light 2: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved TV Room Light: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Downstairs light 1: online=True, powerSwitch=0, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Downstairs Light 4: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Hexagon Lights: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Living Room light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
   Saved Living Room light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Play Room Light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Living Room light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Hexagon Lights: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Downstairs Light 3: online=False, powerSwitch=1, brightness=79, colorRgb=16776954, colorTemperatureK=6500
-  Saved Play Room Light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved TV Room Light: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Downstairs light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Offline (skipped): Downstairs Light 4, Downstairs Light 3, Downstairs Light 2
-  22:44:26 switch to purple
-  22:44:33 switch to purple
-  22:44:40 switch to purple
-  22:44:47 switch to purple
-  22:44:55 switch to purple
-  22:45:01 switch to purple
-  Saved TV Room Light: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Hexagon Lights: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
   Saved Movie Light: online=True, powerSwitch=1, brightness=37, colorRgb=0, colorTemperatureK=6100
-  Saved Downstairs light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
-  Saved Living Room light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Christmas Lights: online=True, powerSwitch=1, brightness=100, colorRgb=8388736, colorTemperatureK=0
   Saved Play Room Light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Tree Floor Lamp: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=3200
+  Saved Downstairs Light 3: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Play Room Light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Other team scored: Christmas Lights=siren, Downstairs Light 2=solid color, Downstairs Light 3=solid color, Downstairs Light 4=solid color, Downstairs light 1=solid color, Hexagon Lights=siren, Living Room light 1=solid color, Living Room light 2=solid color, Movie Light=siren, Play Room Light 1=siren, Play Room Light 2=siren, TV Room Light=solid color, Tree Floor Lamp=siren
+  Saved Downstairs Light 3: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Downstairs Light 4: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Downstairs light 1: online=True, powerSwitch=0, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Play Room Light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved TV Room Light: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
   Saved Living Room light 2: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
   Saved Tree Floor Lamp: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=3200
-  Saved Play Room Light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
   Saved Christmas Lights: online=True, powerSwitch=1, brightness=100, colorRgb=8388736, colorTemperatureK=0
+  Saved Downstairs Light 2: online=True, powerSwitch=0, brightness=79, colorRgb=16776954, colorTemperatureK=0
+  Saved Living Room light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Play Room Light 1: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Hexagon Lights: online=True, powerSwitch=1, brightness=100, colorRgb=0, colorTemperatureK=2700
+  Saved Movie Light: online=True, powerSwitch=1, brightness=37, colorRgb=0, colorTemperatureK=6100
   All lights back to how they were
---- Sun Dec  6 22:45:36 UTC 2026 event=push msg=Run light test
+--- Sun Dec  6 22:57:37 UTC 2026 event=push msg=Run light test
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01WSWVM46cGSsoKMZmRY7HQ2
