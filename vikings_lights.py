@@ -152,8 +152,19 @@ def load_all_color_lights():
     """Every device on the account that supports RGB color."""
     lights = []
     for d in govee("GET", "/user/devices").get("data", []):
-        if any(c.get("instance") == "colorRgb" for c in d.get("capabilities", [])):
-            lights.append({"sku": d["sku"], "device": d["device"], "name": d.get("deviceName", "")})
+        caps = d.get("capabilities", [])
+        if any(c.get("instance") == "colorRgb" for c in caps):
+            light = {"sku": d["sku"], "device": d["device"], "name": d.get("deviceName", "")}
+            # Strips that can color sections separately get the stripe effect.
+            for c in caps:
+                if c.get("instance") == "segmentedColorRgb":
+                    seg_max = None
+                    for f in (c.get("parameters") or {}).get("fields", []):
+                        if f.get("fieldName") == "segment":
+                            rng = f.get("elementRange") or {}
+                            seg_max = rng.get("max")
+                    light["segments"] = int(seg_max) + 1 if isinstance(seg_max, (int, float)) else 15
+            lights.append(light)
     return lights
 
 
@@ -245,12 +256,35 @@ def _flash(color, seconds, alt=None):
         control(d, "devices.capabilities.color_setting", "colorRgb", rgb_int(color))
         control(d, "devices.capabilities.range", "brightness", 100)
     all_lights(light_up)
+
+    def stripes(flip):
+        """On strips: alternating stripes of color/alt (2 commands per frame)."""
+        def frame(d):
+            n = d.get("segments")
+            if not n or not alt:
+                return
+            size = max(1, n // 6)  # about 6 stripes along the strip
+            a = [i for i in range(n) if ((i // size) % 2 == 0) != flip]
+            b = [i for i in range(n) if ((i // size) % 2 == 0) == flip]
+            for segs, c in ((a, alt), (b, color)):
+                if segs:
+                    control(d, "devices.capabilities.segment_color_setting", "segmentedColorRgb",
+                            {"segment": segs, "rgb": rgb_int(c)})
+        all_lights(frame)
     blinks = max(0, min(MAX_BLINKS, int(seconds // 2.5)))
     gap = seconds / (blinks + 1) if blinks else seconds
+    strips = [d for d in DEVICES if d.get("segments")]
+    plain = [d for d in DEVICES if not d.get("segments")]
     for i in range(blinks):
         time.sleep(gap)
         if alt:
-            set_color(alt if i % 2 == 0 else color)
+            # strips: stripes swap places (2 frames fit the budget); bulbs: whole-color switch
+            if strips and i < 2:
+                stripes(flip=(i % 2 == 1))
+            if plain:
+                _saved, DEVICES = DEVICES, plain
+                set_color(alt if i % 2 == 0 else color)
+                DEVICES = _saved
         else:
             set_brightness(1 if i % 2 == 0 else 100)
     time.sleep(gap)
