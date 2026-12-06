@@ -56,8 +56,8 @@ SKIP_LIGHTS = os.environ.get("SKIP_LIGHTS", "Floor Lamp")  # "-" = skip none
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 
 TEAM = "MIN"                 # ESPN abbreviation
-PURPLE = (79, 38, 131)       # Vikings purple
-GOLD = (255, 198, 47)        # Vikings gold
+PURPLE = (110, 0, 255)       # vivid purple (pure Vikings purple looks dim on bulbs)
+GOLD = (255, 230, 0)          # bright yellow so it stands out from purple
 # Adjustable on GitHub: Settings -> Secrets and variables -> Actions -> Variables
 FLASH_SECONDS = _num("FLASH_SECONDS", 10)        # how long lights flash for a Vikings TD
 FG_FLASH_SECONDS = _num("FG_FLASH_SECONDS", 5)   # for a Vikings field goal / safety
@@ -297,6 +297,7 @@ def _flash_inner(color, seconds, alt=None):
     plain = [d for d in DEVICES if not d.get("segments")]
     for i in range(blinks):
         time.sleep(gap)
+        print(f"  {time.strftime('%H:%M:%S')} switch to {'yellow' if (alt and i % 2 == 0) else 'purple'}")
         if alt:
             # strips: stripes swap places (2 frames fit the budget); bulbs: whole-color switch
             if strips and i < 2:
