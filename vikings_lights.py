@@ -183,6 +183,10 @@ def get_state(dev):
         if val in (None, "", {}):
             continue
         state[inst] = val
+    if state.get("colorRgb") in (rgb_int(PURPLE), rgb_int(GOLD), rgb_int(RED)):
+        # Light is still on a flash color from before; its real color is lost, so come back to warm white.
+        state["colorRgb"] = 0
+        state["colorTemperatureK"] = 2700
     print(f"  Saved {dev.get('name') or dev['device']}: " +
           ", ".join(f"{k}={state[k]}" for k in ("online", "powerSwitch", "brightness", "colorRgb", "colorTemperatureK") if k in state))
     return state
@@ -236,6 +240,13 @@ def _prepare():
     global DEVICES
     everything = DEVICES
     snapshots = all_lights(get_state)
+    offline = [d for d, st in zip(everything, snapshots) if st.get("online") in (False, "false")]
+    if offline:
+        print("  Offline (skipped): " + ", ".join(d.get("name") or d["device"] for d in offline))
+        pairs = [(d, st) for d, st in zip(everything, snapshots) if d not in offline]
+        everything = [d for d, _ in pairs]
+        snapshots = [st for _, st in pairs]
+        DEVICES = everything
     if not FLASH_OFF_LIGHTS:
         DEVICES = [d for d, s in zip(everything, snapshots) if s.get("powerSwitch") not in (0, "0", False)]
         left_off = len(everything) - len(DEVICES)
@@ -245,6 +256,15 @@ def _prepare():
 
 
 def _flash(color, seconds, alt=None):
+    global DEVICES
+    full = DEVICES
+    try:
+        _flash_inner(color, seconds, alt)
+    finally:
+        DEVICES = full
+
+
+def _flash_inner(color, seconds, alt=None):
     """Full-brightness color, switching between color and alt (or dim if no alt)."""
     global DEVICES
     everything, snapshots = _prepare()
@@ -428,7 +448,7 @@ def watch_game():
 
 def unstick():
     """Any light currently left purple or red from a flash goes to warm white."""
-    flash_colors = {rgb_int(PURPLE), rgb_int(RED)}
+    flash_colors = {rgb_int(PURPLE), rgb_int(RED), rgb_int(GOLD)}
     states = all_lights(get_state)
     stuck = [d for d, st in zip(DEVICES, states) if st.get("colorRgb") in flash_colors]
     print(f"Stuck lights: {', '.join(d.get('name') or d['device'] for d in stuck) or 'none'}")
