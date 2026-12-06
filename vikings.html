@@ -274,7 +274,11 @@
         store.del("gh_token"); token = null;
         $("setupErr").textContent = e.status === 401 ? "That key didn't work. Make a new one and paste it again." : e.message;
         $("setup").classList.remove("hidden"); $("app").classList.add("hidden");
-      } else { toast("Couldn't load. Check your connection."); }
+      } else if (e.status === 403) {
+        store.del("gh_token"); token = null;
+        $("setupErr").textContent = "GitHub refused this key: it's missing a permission. Make sure it has Variables: Read and write, Actions: Read and write, and Contents: Read-only, and that Repository access includes Vikings-Lights-Mcgee. Then paste it again.";
+        $("setup").classList.remove("hidden"); $("app").classList.add("hidden");
+      } else { toast("Couldn't load (" + (e.status || "no connection") + "). Try again in a moment."); }
     }
   }
 
