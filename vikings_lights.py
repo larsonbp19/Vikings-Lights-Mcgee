@@ -53,7 +53,7 @@ SKIP_LIGHTS = os.environ.get("SKIP_LIGHTS", "Floor Lamp")  # "-" = skip none
 
 # Optional phone alert: install the free "ntfy" app, subscribe to a made-up topic name,
 # and put that same name here (on GitHub: Variables -> NTFY_TOPIC). Blank = no alerts.
-NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
+NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "vikings-brian-d18ea2b5").strip()
 
 TEAM = "MIN"                 # ESPN abbreviation
 PURPLE = (110, 0, 255)       # vivid purple (pure Vikings purple looks dim on bulbs)
@@ -223,7 +223,7 @@ def phone_alert(title, message):
         return
     try:
         req = urllib.request.Request(f"https://ntfy.sh/{NTFY_TOPIC}", data=message.encode(),
-                                     method="POST", headers={"Title": title})
+                                     method="POST", headers={"Title": title, "Priority": "high", "Tags": "football"})
         urllib.request.urlopen(req, timeout=10).close()
     except Exception as e:
         print(f"  Phone alert failed: {e}")
