@@ -399,6 +399,20 @@ def unstick():
         control(d, "devices.capabilities.color_setting", "colorTemperatureK", 2700)
 
 
+def list_scenes():
+    """Log each light's built-in and DIY scene names (for picking a blink effect)."""
+    for d in DEVICES:
+        for path in ("/device/scenes", "/device/diy-scenes"):
+            body = {"requestId": str(uuid.uuid4()), "payload": {"sku": d["sku"], "device": d["device"]}}
+            try:
+                caps = govee("POST", path, body).get("payload", {}).get("capabilities", [])
+                names = [o.get("name") for c in caps for o in c.get("parameters", {}).get("options", [])]
+                print(f"{d.get('name') or d['sku']} [{d['sku']}] {path}: {', '.join(n for n in names if n) or '(none)'}")
+            except Exception as e:
+                print(f"{d.get('name') or d['sku']} {path}: error {e}")
+        time.sleep(0.5)
+
+
 def cleanup_game():
     """Helper for an older watcher that left off-lights on: remember which lights are off,
     and after each flash, switch those back off."""
@@ -485,6 +499,9 @@ if __name__ == "__main__":
         sys.exit()
     if not LIGHTS_ENABLED and "--test" not in sys.argv:
         sys.exit("Paused (LIGHTS_ENABLED is false).")
+    if "--scenes" in sys.argv:
+        list_scenes()
+        sys.exit()
     if "--unstick" in sys.argv:
         unstick()
         sys.exit()
