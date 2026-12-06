@@ -183,7 +183,7 @@ def get_state(dev):
         if val in (None, "", {}):
             continue
         state[inst] = val
-    if state.get("colorRgb") in (rgb_int(PURPLE), rgb_int(GOLD), rgb_int(RED)):
+    if state.get("colorRgb") in (rgb_int(PURPLE), rgb_int(GOLD), rgb_int(RED), 5187203, 16762415):  # incl. older flash colors
         # Light is still on a flash color from before; its real color is lost, so come back to warm white.
         state["colorRgb"] = 0
         state["colorTemperatureK"] = 2700
@@ -449,7 +449,7 @@ def watch_game():
 
 def unstick():
     """Any light currently left purple or red from a flash goes to warm white."""
-    flash_colors = {rgb_int(PURPLE), rgb_int(RED), rgb_int(GOLD)}
+    flash_colors = {rgb_int(PURPLE), rgb_int(RED), rgb_int(GOLD), 5187203, 16762415}
     states = all_lights(get_state)
     stuck = [d for d, st in zip(DEVICES, states) if st.get("colorRgb") in flash_colors]
     print(f"Stuck lights: {', '.join(d.get('name') or d['device'] for d in stuck) or 'none'}")
