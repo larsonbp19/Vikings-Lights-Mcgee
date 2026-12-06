@@ -112,18 +112,23 @@ def control(dev, cap_type, instance, value):
         },
     }
     # Govee sometimes drops or rate-limits a command; retry so no light gets stuck.
-    for attempt in range(4):
+    for attempt in range(3):
+        limited = False
         try:
             res = govee("POST", "/device/control", body)
             code = res.get("code", 200) if isinstance(res, dict) else 200
             if code in (200, "200"):
                 return True
-            print(f"  Govee said {code} for {dev.get('name') or dev['device']} ({instance}), retrying")
+            limited = str(code) == "429"
+            print(f"  Govee said {code} for {dev.get('name') or dev['device']} ({instance})")
         except urllib.error.HTTPError as e:
-            print(f"  Govee error {e.code} for {dev.get('name') or dev['device']} ({instance}), retrying")
+            limited = e.code == 429
+            print(f"  Govee error {e.code} for {dev.get('name') or dev['device']} ({instance})")
         except Exception as e:
-            print(f"  Govee problem for {dev.get('name') or dev['device']}: {e}, retrying")
-        time.sleep(1.5 * (attempt + 1))
+            print(f"  Govee problem for {dev.get('name') or dev['device']}: {e}")
+        if instance == "brightness" and attempt == 0 and limited:
+            return False  # a skipped blink doesn't matter; save the light's budget for the change-back
+        time.sleep(20 if limited else 2)
     return False
 
 
@@ -209,38 +214,67 @@ def phone_alert(title, message):
         print(f"  Phone alert failed: {e}")
 
 
+# Govee lets each light take only about 10 commands a minute, so every flash is
+# designed to fit inside that: color + full brightness, a few slow blinks, then the
+# change-back. Anything that still didn't take is retried after the minute resets.
+MAX_BLINKS = 3  # full -> dim -> full -> dim, then the change-back
+
+
 def _prepare():
-    """Snapshot every light, then limit flashing to the lights that are on (unless told otherwise).
-    Returns (all_devices, snapshots) so the caller can put everything back."""
+    """Snapshot every light first so each one can go back exactly how it was."""
     global DEVICES
     everything = DEVICES
     snapshots = all_lights(get_state)
     if not FLASH_OFF_LIGHTS:
-        DEVICES = [d for d, s in zip(everything, snapshots) if s.get("powerSwitch") != 0]
+        DEVICES = [d for d, s in zip(everything, snapshots) if s.get("powerSwitch") not in (0, "0", False)]
         left_off = len(everything) - len(DEVICES)
         if left_off:
             print(f"  Leaving {left_off} light(s) alone because they're off")
     return everything, snapshots
 
 
-def _finish(everything, snapshots):
+def _flash(color, seconds):
+    """Full-brightness color, then slow blinks between full and almost off."""
+    global DEVICES
+    everything, snapshots = _prepare()
+    started = time.time()
+    was_off = {d["device"] for d, s in zip(everything, snapshots) if s.get("powerSwitch") in (0, "0", False)}
+    def light_up(d):
+        if d["device"] in was_off:
+            control(d, "devices.capabilities.on_off", "powerSwitch", 1)
+        control(d, "devices.capabilities.color_setting", "colorRgb", rgb_int(color))
+        control(d, "devices.capabilities.range", "brightness", 100)
+    all_lights(light_up)
+    blinks = max(0, min(MAX_BLINKS, int(seconds // 2.5)))
+    gap = seconds / (blinks + 1) if blinks else seconds
+    for i in range(blinks):
+        time.sleep(gap)
+        set_brightness(1 if i % 2 == 0 else 100)
+    time.sleep(gap)
+    _finish(everything, snapshots, started)
+
+
+def _finish(everything, snapshots, started):
     global DEVICES
     keep = {d["device"] for d in DEVICES}
-    restore_pairs = [(d, s) for d, s in zip(everything, snapshots) if d["device"] in keep]
-    DEVICES = [d for d, _ in restore_pairs]
-    restore([s for _, s in restore_pairs])
-    time.sleep(4)
-    restore([s for _, s in restore_pairs])  # send it twice so a dropped command can't leave a light red/purple
-    # Check every light; any still showing a flash color gets fixed again.
+    pairs = [(d, s) for d, s in zip(everything, snapshots) if d["device"] in keep]
+    DEVICES = [d for d, _ in pairs]
+    restore([s for _, s in pairs])
+    # Check each light. Any still on the flash color waits for Govee's minute to reset, then retries.
     flash_colors = {rgb_int(PURPLE), rgb_int(RED)}
     for attempt in range(3):
-        time.sleep(5)
+        time.sleep(6)
         now = all_lights(get_state)
-        stuck = [(d, s) for (d, s), n in zip(restore_pairs, now)
-                 if n.get("colorRgb") in flash_colors and s.get("colorRgb") not in flash_colors]
+        stuck = [(d, s) for (d, s), n in zip(pairs, now)
+                 if (n.get("colorRgb") in flash_colors and s.get("colorRgb") not in flash_colors)
+                 or (s.get("powerSwitch") in (0, "0", False) and n.get("powerSwitch") in (1, "1", True))]
         if not stuck:
+            print("  All lights back to how they were")
             break
-        print(f"  {len(stuck)} light(s) still showing flash color, fixing again")
+        names = ", ".join(d.get("name") or d["device"] for d, _ in stuck)
+        print(f"  Not back yet: {names}. Waiting for Govee's limit to reset, then fixing.")
+        time.sleep(max(5, 62 - (time.time() - started)))
+        started = time.time()
         DEVICES = [d for d, _ in stuck]
         restore([s for _, s in stuck])
     DEVICES = everything
@@ -249,36 +283,15 @@ def _finish(everything, snapshots):
 def celebrate(seconds):
     if seconds <= 0:
         return
-    print(f"  SKOL! Flashing purple for {seconds:g}s")
-    everything, snapshots = _prepare()
-    set_power(True)
-    set_color(PURPLE)
-    end = time.time() + seconds
-    while time.time() < end:
-        set_brightness(100)
-        time.sleep(FLASH_SPEED)
-        set_brightness(10)
-        time.sleep(FLASH_SPEED)
-    set_brightness(100)
-    time.sleep(1)
-    _finish(everything, snapshots)
+    print(f"  SKOL! Purple for {seconds:g}s")
+    _flash(PURPLE, seconds)
 
 
 def opponent_scored(color=RED):
     if OPPONENT_SECONDS <= 0 or not OPPONENT_FLASH:
         return
-    print(f"  Ugh. Red pulse for {OPPONENT_SECONDS:g}s")
-    everything, snapshots = _prepare()
-    set_power(True)
-    set_color(color)
-    end = time.time() + OPPONENT_SECONDS
-    while time.time() < end:
-        set_brightness(100)
-        time.sleep(FLASH_SPEED * 1.5)
-        set_brightness(15)
-        time.sleep(FLASH_SPEED * 1.5)
-    time.sleep(1)
-    _finish(everything, snapshots)
+    print(f"  Ugh. Red for {OPPONENT_SECONDS:g}s")
+    _flash(color, OPPONENT_SECONDS)
 
 
 def hex_to_rgb(h):
@@ -493,10 +506,8 @@ if __name__ == "__main__":
         phone_alert("SKOL!", "Test alert: this is what a Vikings score looks like")
         print("Vikings touchdown...")
         celebrate(FLASH_SECONDS)
-        time.sleep(3)
-        print("Vikings field goal...")
-        celebrate(FG_FLASH_SECONDS)
-        time.sleep(3)
+        print("Waiting a minute so Govee's limit resets...")
+        time.sleep(65)
         print("Other team scores...")
         opponent_scored()
     else:
