@@ -358,18 +358,73 @@ def _finish(everything, snapshots, started):
     DEVICES = everything
 
 
+# ---- Scenes: the light runs the fast effect itself, so it isn't limited by Govee's slow online commands.
+SCENE_CACHE = {}
+TD_SCENES = ["vikings td", "dance party", "party", "disco"]          # first match wins (DIY scenes checked first)
+OPP_SCENES = ["vikings opp", "siren", "fight"]
+
+
+def _scene_options(d):
+    """{lowercase name: (instance, value)} for this light's DIY and built-in scenes."""
+    if d["device"] in SCENE_CACHE:
+        return SCENE_CACHE[d["device"]]
+    found = {}
+    for path, inst in (("/device/diy-scenes", "diyScene"), ("/device/scenes", "lightScene")):
+        body = {"requestId": str(uuid.uuid4()), "payload": {"sku": d["sku"], "device": d["device"]}}
+        try:
+            caps = govee("POST", path, body).get("payload", {}).get("capabilities", [])
+            for c in caps:
+                for o in (c.get("parameters") or {}).get("options", []):
+                    name = (o.get("name") or "").strip().lower()
+                    if name and name not in found:
+                        found[name] = (c.get("type", "devices.capabilities.dynamic_scene"), c.get("instance", inst), o.get("value"))
+        except Exception as e:
+            print(f"  Couldn't read scenes for {d.get('name') or d['device']}: {e}")
+    SCENE_CACHE[d["device"]] = found
+    return found
+
+
+def _scene_flash(names, fallback_color, seconds, label):
+    """Play the first matching scene on each light, hold it, then put every light back."""
+    global DEVICES
+    RATE_LIMITED.clear()
+    everything, snapshots = _prepare()
+    started = time.time()
+    was_off = {d["device"] for d, s in zip(everything, snapshots) if s.get("powerSwitch") in (0, "0", False)}
+    used = {}
+    def go(d):
+        if d["device"] in was_off:
+            control(d, "devices.capabilities.on_off", "powerSwitch", 1)
+        opts = _scene_options(d)
+        for n in names:
+            if n in opts:
+                typ, inst, val = opts[n]
+                if control(d, typ, inst, val):
+                    used[d.get("name") or d["device"]] = n
+                    control(d, "devices.capabilities.range", "brightness", 100)
+                    return
+        control(d, "devices.capabilities.color_setting", "colorRgb", rgb_int(fallback_color))
+        control(d, "devices.capabilities.range", "brightness", 100)
+        used[d.get("name") or d["device"]] = "solid color"
+    all_lights(go)
+    print(f"  {label}: " + ", ".join(f"{k}={v}" for k, v in sorted(used.items())))
+    time.sleep(seconds)
+    DEVICES = everything
+    _finish(everything, snapshots, started)
+
+
 def celebrate(seconds):
     if seconds <= 0:
         return
-    print(f"  SKOL! Purple for {seconds:g}s")
-    _flash(PURPLE, seconds, alt=GOLD)
+    print(f"  SKOL! Party for {seconds:g}s")
+    _scene_flash(TD_SCENES, PURPLE, seconds, "Vikings scored")
 
 
 def opponent_scored(color=RED):
     if OPPONENT_SECONDS <= 0 or not OPPONENT_FLASH:
         return
-    print(f"  Ugh. Red for {OPPONENT_SECONDS:g}s")
-    _flash(color, OPPONENT_SECONDS)
+    print(f"  Ugh. Other team for {OPPONENT_SECONDS:g}s")
+    _scene_flash(OPP_SCENES, color, OPPONENT_SECONDS, "Other team scored")
 
 
 def hex_to_rgb(h):
