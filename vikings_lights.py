@@ -300,8 +300,8 @@ def _flash_inner(color, seconds, alt=None):
     speed = max(0.6, FLASH_SPEED)
     blinks = max(0, int(seconds / speed) - 1)
     gap = seconds / (blinks + 1) if blinks else seconds
-    strips = [d for d in DEVICES if d.get("segments")]
-    plain = [d for d in DEVICES if not d.get("segments")]
+    strips = []  # no stripes: every light switches its whole color
+    plain = list(DEVICES)
     for i in range(blinks):
         time.sleep(gap)
         if RATE_LIMITED:
